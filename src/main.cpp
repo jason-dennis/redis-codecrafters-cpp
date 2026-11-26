@@ -57,11 +57,7 @@ int main(int argc, char **argv) {
    std::cout << "Client connected\n";
 
    std::vector<char> buffer(4096);
-   int sz = recv(server_fd, buffer.data(), buffer.size(), MSG_WAITALL);
-//   if(sz != expected.size()){
-//       std::cerr << "recv failed\n";
-//       return 1;
-//   }
+   int sz = recv(server_fd, buffer.data(), buffer.size(),SO_RCVTIMEO);
    std::string answer = "+PONG\\r\\n";
    int sent = send(server_fd,answer.data(),answer.size(),MSG_NOSIGNAL);
    if(sent != answer.size()){
