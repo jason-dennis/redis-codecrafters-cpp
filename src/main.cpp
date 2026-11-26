@@ -7,6 +7,7 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netdb.h>
+#include <vector>
 
 int main(int argc, char **argv) {
   // Flush after every std::cout / std::cerr
@@ -54,7 +55,12 @@ int main(int argc, char **argv) {
 
    accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
    std::cout << "Client connected\n";
-
+   std::vector<char> buffer;
+   int sz = recv(server_fd, buffer.data(), 4, 0);
+   if(buffer.data() == "PING"){
+     std::vector<char>answer{'P','O','N','G'};
+     send(server_fd,answer.data(),4,0);
+   }
    close(server_fd);
 
   return 0;
