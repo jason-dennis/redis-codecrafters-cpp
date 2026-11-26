@@ -53,13 +53,13 @@ int main(int argc, char **argv) {
 
   // Uncomment the code below to pass the first stage
 
-   accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
+   auto new_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
    std::cout << "Client connected\n";
 
    std::vector<char> buffer(4096);
-   int sz = recv(server_fd, buffer.data(), buffer.size(),SO_RCVTIMEO);
-   std::string answer = "+PONG\\r\\n";
-   int sent = send(server_fd,answer.data(),answer.size(),MSG_NOSIGNAL);
+   int sz = recv(new_socket, buffer.data(), buffer.size(),0);
+   std::string answer = "+PONG\r\n";
+   int sent = send(new_socket,answer.data(),answer.size(),MSG_NOSIGNAL);
    if(sent != answer.size()){
        std::cerr << "send failed\n";
        return 1;
