@@ -56,14 +56,13 @@ int main(int argc, char **argv) {
    accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
    std::cout << "Client connected\n";
 
-   std::string expected = "*1\r\n$4\r\nPING\r\n";
-   std::vector<char> buffer(expected.size());
+   std::vector<char> buffer(4096);
    int sz = recv(server_fd, buffer.data(), buffer.size(), MSG_WAITALL);
-   if(sz != expected.size()){
-       std::cerr << "recv failed\n";
-       return 1;
-   }
-   std::string answer = "*1\r\n$4\r\nPONG\r\n";
+//   if(sz != expected.size()){
+//       std::cerr << "recv failed\n";
+//       return 1;
+//   }
+   std::string answer = "+PONG\\r\\n";
    int sent = send(server_fd,answer.data(),answer.size(),MSG_NOSIGNAL);
    if(sent != answer.size()){
        std::cerr << "send failed\n";
