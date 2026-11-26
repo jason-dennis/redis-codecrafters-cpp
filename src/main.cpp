@@ -55,15 +55,16 @@ int main(int argc, char **argv) {
 
    accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
    std::cout << "Client connected\n";
-   std::vector<char> buffer(4);
-   int sz = recv(server_fd, buffer.data(), 4, MSG_WAITALL);
-    std::cout<<buffer.data()<<'\n';
+
+   std::string expected = "+PING\r\n";
+   std::vector<char> buffer(expected.size());
+   int sz = recv(server_fd, buffer.data(), buffer.size(), MSG_WAITALL);
 //   if(buffer.data() == "PING"){
 //     char* answer = "PONG\\r\\n";
 //     send(server_fd,answer,4,0);
 //   }
-    char* answer = "+PONG\r\n";
-    send(server_fd,answer,4,0);
+    std::string answer = "+PONG\r\n";
+    send(server_fd,answer.data(),answer.size(),MSG_NOSIGNAL);
     close(server_fd);
 
   return 0;
