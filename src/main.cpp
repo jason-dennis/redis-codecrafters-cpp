@@ -59,13 +59,17 @@ int main(int argc, char **argv) {
    std::string expected = "*1\r\n$4\r\nPING\r\n";
    std::vector<char> buffer(expected.size());
    int sz = recv(server_fd, buffer.data(), buffer.size(), MSG_WAITALL);
-//   if(buffer.data() == "PING"){
-//     char* answer = "PONG\\r\\n";
-//     send(server_fd,answer,4,0);
-//   }
-    std::string answer = "*1\r\n$4\r\nPONG\r\n";
-    send(server_fd,answer.data(),answer.size(),MSG_NOSIGNAL);
-    close(server_fd);
+   if(sz != expected.size()){
+       std::cerr << "recv failed\n";
+       return 1;
+   }
+   std::string answer = "*1\r\n$4\r\nPONG\r\n";
+   int sent = send(server_fd,answer.data(),answer.size(),MSG_NOSIGNAL);
+   if(sent != answer.size()){
+       std::cerr << "send failed\n";
+       return 1;
+   }
+   close(server_fd);
 
   return 0;
 }
