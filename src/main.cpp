@@ -45,6 +45,7 @@ int createServer(){
 }
 
 void clientConnection(int socket){
+
     std::string expected = "*1\r\n$4\r\nPING\r\n";
     std::vector<char> buffer(expected.size());
     int sz = recv(socket, buffer.data(), buffer.size(), MSG_WAITALL);
@@ -78,7 +79,7 @@ int main(int argc, char **argv) {
         }
         std::cout << "Client connected\n";
         std::thread t(clientConnection,new_socket);
-        t.join();
+        t.detach();
     }
 
     close(server_fd);
