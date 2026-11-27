@@ -57,6 +57,7 @@ void clientConnection(int socket){
     if(sent != answer.size()){
         std::cerr << "send failed\n";
     }
+    close(socket);
 }
 
 int main(int argc, char **argv) {
