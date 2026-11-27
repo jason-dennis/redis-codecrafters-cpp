@@ -5,6 +5,7 @@
 #ifndef REDIS_STARTER_CPP_CLIENT_CONNECTION_HPP
 #define REDIS_STARTER_CPP_CLIENT_CONNECTION_HPP
 #include <redis/network/socket.hpp>
+#include <utility>
 #include <span>
 namespace redis::network{
     class client_connection{
