@@ -10,7 +10,14 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_package(asio CONFIG REQUIRED)
 
-add_executable(redis ${SOURCE_FILES})
+add_executable(redis ${SOURCE_FILES}
+        include/redis/network/socket.hpp
+        src/network/socket.cpp
+        include/redis/network/tcp_server.hpp
+        src/network/tcp_server.cpp
+        include/redis/network/client_connection.hpp
+        src/network/client_connection.cpp)
 
+target_include_directories(redis PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(redis PRIVATE asio asio::asio)
 target_link_libraries(redis PRIVATE Threads::Threads)

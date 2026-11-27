@@ -1,0 +1,20 @@
+//
+// Created by Ognean Jason Dennis on 27/11/2026.
+//
+
+#ifndef REDIS_STARTER_CPP_CLIENT_CONNECTION_HPP
+#define REDIS_STARTER_CPP_CLIENT_CONNECTION_HPP
+#include <redis/network/socket.hpp>
+#include <span>
+namespace redis::network{
+    class client_connection{
+    private:
+        socket socket_;
+    public:
+        explicit client_connection(socket s):socket_(std::move(s)){}
+
+        std::size_t send(std::span<const char> buffer);
+        std::size_t receive(std::span<char> buffer);
+    };
+} // namespace
+#endif //REDIS_STARTER_CPP_CLIENT_CONNECTION_HPP
