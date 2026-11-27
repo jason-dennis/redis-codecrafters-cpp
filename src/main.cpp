@@ -55,20 +55,22 @@ int main(int argc, char **argv) {
 
    auto new_socket = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
    std::cout << "Client connected\n";
+   while(true){
+       std::string expected = "*1\r\n$4\r\nPING\r\n";
+       std::vector<char> buffer(expected.size());
+       int sz = recv(new_socket, buffer.data(), buffer.size(), MSG_WAITALL);
+       if(sz != expected.size()){
+           std::cerr << "recv failed\n";
+           break;
+       }
+       std::string answer = "+PONG\r\n";
+       int sent = send(new_socket,answer.data(),answer.size(),MSG_NOSIGNAL);
+       if(sent != answer.size()){
+           std::cerr << "send failed\n";
+           return 1;
+       }
+   }
 
-   std::string expected = "*1\r\n$4\r\nPING\r\n";
-   std::vector<char> buffer(expected.size());
-   int sz = recv(new_socket, buffer.data(), buffer.size(), MSG_WAITALL);
-   if(sz != expected.size()){
-       std::cerr << "recv failed\n";
-       return 1;
-   }
-   std::string answer = "+PONG\r\n";
-   int sent = send(new_socket,answer.data(),answer.size(),MSG_NOSIGNAL);
-   if(sent != answer.size()){
-       std::cerr << "send failed\n";
-       return 1;
-   }
    close(server_fd);
    close(new_socket);
 
