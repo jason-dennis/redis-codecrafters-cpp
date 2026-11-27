@@ -15,7 +15,7 @@
 #include <netdb.h>
 #include <vector>
 #include <thread>
-
+#include <utility>
 namespace redis::network{
     class socket {
     private:

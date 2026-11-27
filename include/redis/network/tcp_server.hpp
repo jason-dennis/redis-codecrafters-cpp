@@ -6,6 +6,7 @@
 #define REDIS_STARTER_CPP_TCP_SERVER_HPP
 #include <netinet/in.h>
 #include <sys/socket.h>
+#include <utility>
 #include <redis/network/socket.hpp>
 #include <redis/network/client_connection.hpp>
 namespace redis::network{
