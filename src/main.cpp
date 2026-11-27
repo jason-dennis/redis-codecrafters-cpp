@@ -46,16 +46,20 @@ int createServer(){
 
 void clientConnection(int socket){
 
-    std::string expected = "*1\r\n$4\r\nPING\r\n";
-    std::vector<char> buffer(expected.size());
-    int sz = recv(socket, buffer.data(), buffer.size(), MSG_WAITALL);
-    if(sz != expected.size()){
-        std::cerr << "recv failed\n";
-    }
-    std::string answer = "+PONG\r\n";
-    int sent = send(socket,answer.data(),answer.size(),MSG_NOSIGNAL);
-    if(sent != answer.size()){
-        std::cerr << "send failed\n";
+    while(true) {
+        std::string expected = "*1\r\n$4\r\nPING\r\n";
+        std::vector<char> buffer(expected.size());
+        int sz = recv(socket, buffer.data(), buffer.size(), MSG_WAITALL);
+        if (sz != expected.size()) {
+            std::cerr << "recv failed\n";
+            break;
+        }
+        std::string answer = "+PONG\r\n";
+        int sent = send(socket, answer.data(), answer.size(), MSG_NOSIGNAL);
+        if (sent != answer.size()) {
+            std::cerr << "send failed\n";
+            break;
+        }
     }
     close(socket);
 }
