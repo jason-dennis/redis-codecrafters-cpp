@@ -72,10 +72,10 @@ int main(int argc, char **argv) {
                 int fd = p.fd;
                 bool close_it = false;
 
-                if (p.revents && (POLLERR | POLLHUP | POLLNVAL)) {
+                if (p.revents & (POLLERR | POLLHUP | POLLNVAL)) {
                     close_it = true;
                 }
-                if (!close_it && (p.revents && POLLIN)) {
+                if (!close_it && (p.revents & POLLIN)) {
                     char buf[4096];
                     while (true) {
                         auto n = read(fd, buf, sizeof(buf));
