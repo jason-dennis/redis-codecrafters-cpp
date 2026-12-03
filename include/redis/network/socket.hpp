@@ -14,7 +14,6 @@ namespace redis::network{
     public:
         socket() : fd_(-1) {}
         explicit socket(int fd) : fd_(fd) {}
-
         socket(socket&& other) noexcept : fd_(std::exchange(other.fd_, -1)) {}
         socket& operator=(socket&& other) noexcept;
 

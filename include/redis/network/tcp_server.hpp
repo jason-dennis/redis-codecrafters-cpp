@@ -6,6 +6,7 @@
 #define REDIS_STARTER_CPP_TCP_SERVER_HPP
 #include <netinet/in.h>
 #include <cstdint>
+#include <optional>
 #include <redis/network/socket.hpp>
 #include <redis/network/client_connection.hpp>
 namespace redis::network{
@@ -16,7 +17,7 @@ namespace redis::network{
     public:
         explicit tcp_server(std::uint16_t port);
 
-        client_connection accept();
+        std::optional<client_connection> accept();
 
         uint16_t port(){return port_;}
 

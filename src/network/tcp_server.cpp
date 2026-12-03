@@ -24,14 +24,14 @@ namespace redis::network{
         }
     }
 
-    client_connection tcp_server::accept() {
+    std::optional<client_connection> tcp_server::accept() {
         struct sockaddr_in client_addr{};
         socklen_t  client_addr_len = sizeof(client_addr);
         auto client_fd = ::accept(socket_.native_handle(),reinterpret_cast<sockaddr*>(&client_addr), &client_addr_len);
         if(client_fd == -1){
-            throw std::system_error(errno, std::system_category(), "accept");
+            //throw std::system_error(errno, std::system_category(), "accept");
+            return std::nullopt;
         }
-
         return client_connection(socket(client_fd));
     }
 

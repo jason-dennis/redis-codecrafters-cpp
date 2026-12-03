@@ -41,6 +41,7 @@ int main(int argc, char **argv) {
 
         std::unordered_map<int, std::string> out_buf;
         std::unordered_map<int, std::string> in_buf;
+        std::unordered_map<int, redis::network::client_connection> clients;
 
         while (true) {
             int ready = poll(fds.data(), fds.size(), -1);
@@ -56,12 +57,15 @@ int main(int argc, char **argv) {
 
                 if (p.fd == server.native_handle()) {
                     while (true) {
-                        auto client = server.accept();
-                        if (client.native_handle() < 0) break;
-
+                        auto server_response = server.accept();
+                        if (!server_response.has_value()) break;
+                        auto client = std::move(server_response.value());
                         client.set_nonblocking();
                         fds.push_back({client.native_handle(), POLLIN, 0});
                         out_buf[client.native_handle()];
+                        in_buf[client.native_handle()];
+                        int fd = client.native_handle();
+                        clients.emplace(fd, std::move(client));
                     }
                     continue;
                 }
@@ -127,6 +131,7 @@ int main(int argc, char **argv) {
                     close(fd);
                     out_buf.erase(fd);
                     in_buf.erase(fd);
+                    clients.erase(fd);
                     fds[i] = fds.back();
                     fds.pop_back();
                     continue;

@@ -13,11 +13,14 @@ namespace redis::network{
         socket socket_;
     public:
         explicit client_connection(socket s):socket_(std::move(s)){}
-
+        client_connection() = default;
+        client_connection(client_connection&& other) noexcept : socket_(std::move(other.socket_)){}
         std::size_t send(std::span<const char> buffer);
         std::size_t receive(std::span<char> buffer);
         int native_handle() const noexcept { return socket_.native_handle(); }
         void set_nonblocking(){socket_.set_nonblocking();};
+
+        ~client_connection() = default;
     };
 } // namespace
 #endif //REDIS_STARTER_CPP_CLIENT_CONNECTION_HPP
