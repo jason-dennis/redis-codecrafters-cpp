@@ -5,6 +5,8 @@
 #include <poll.h>
 #include <unordered_map>
 #include <unistd.h>
+#include <algorithm>
+#include <cctype>
 #include <redis/network/tcp_server.hpp>
 #include <redis/network/client_connection.hpp>
 #include <redis/resp/resp_protocol.h>
@@ -97,11 +99,13 @@ int main(int argc, char **argv) {
                                 close_it = true;
                                 break;
                             }
-                            if (result.args[0] == "PING") {
+                            auto command = result.args[0];
+                            std::ranges::transform(command, command.begin(), ::toupper);
+                            if (command == "PING") {
                                 auto response = redis::resp::resp_protocol::encode_bulk_string("PONG");
                                 out_buf[fd].append(response);
                             }
-                            else if (result.args[0] == "ECHO") {
+                            else if (command == "ECHO") {
                                 auto response = redis::resp::resp_protocol::encode_bulk_string(result.args[1]);
                                 out_buf[fd].append(response);
                             }
