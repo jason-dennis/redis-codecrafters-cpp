@@ -16,6 +16,8 @@ namespace redis::network{
 
         std::size_t send(std::span<const char> buffer);
         std::size_t receive(std::span<char> buffer);
+        int native_handle() const noexcept { return socket_.native_handle(); }
+        void set_nonblocking(){socket_.set_nonblocking();};
     };
 } // namespace
 #endif //REDIS_STARTER_CPP_CLIENT_CONNECTION_HPP

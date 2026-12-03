@@ -2,7 +2,8 @@
 // Created by Ognean Jason Dennis on 27/11/2026.
 //
 #include <redis/network/tcp_server.hpp>
-
+#include<system_error>
+#include <cstdint>
 namespace redis::network{
     tcp_server::tcp_server(std::uint16_t port):port_(port) {
         socket_.open(AF_INET, SOCK_STREAM, 0);
@@ -34,4 +35,7 @@ namespace redis::network{
         return client_connection(socket(client_fd));
     }
 
+    void tcp_server::set_nonblocking() {
+        socket_.set_nonblocking();
+    }
 }//namespace

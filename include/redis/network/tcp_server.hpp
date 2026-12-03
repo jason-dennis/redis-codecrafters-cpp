@@ -5,8 +5,7 @@
 #ifndef REDIS_STARTER_CPP_TCP_SERVER_HPP
 #define REDIS_STARTER_CPP_TCP_SERVER_HPP
 #include <netinet/in.h>
-#include <sys/socket.h>
-#include <utility>
+#include <cstdint>
 #include <redis/network/socket.hpp>
 #include <redis/network/client_connection.hpp>
 namespace redis::network{
@@ -21,6 +20,8 @@ namespace redis::network{
 
         uint16_t port(){return port_;}
 
+        void set_nonblocking();
+        int native_handle() const noexcept { return socket_.native_handle(); }
 
     };
 } // namespace

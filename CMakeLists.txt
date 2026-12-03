@@ -16,7 +16,10 @@ add_executable(redis ${SOURCE_FILES}
         include/redis/network/tcp_server.hpp
         src/network/tcp_server.cpp
         include/redis/network/client_connection.hpp
-        src/network/client_connection.cpp)
+        src/network/client_connection.cpp
+        src/main.cpp
+        include/redis/resp/resp_protocol.h
+        src/resp/resp_protocol.cpp)
 
 target_include_directories(redis PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(redis PRIVATE asio asio::asio)

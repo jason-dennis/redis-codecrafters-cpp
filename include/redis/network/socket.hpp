@@ -4,17 +4,7 @@
 
 #ifndef REDIS_STARTER_CPP_SOCKET_HPP
 #define REDIS_STARTER_CPP_SOCKET_HPP
-#include <iostream>
-#include <cstdlib>
-#include <string>
-#include <cstring>
-#include <unistd.h>
-#include <sys/types.h>
 #include <sys/socket.h>
-#include <arpa/inet.h>
-#include <netdb.h>
-#include <vector>
-#include <thread>
 #include <utility>
 namespace redis::network{
     class socket {
@@ -36,6 +26,7 @@ namespace redis::network{
         void open(int domain, int type, int protocol = 0);
         void close() noexcept;
         void set_option(int level, int name, int value);
+        void set_nonblocking();
 
         bool is_open() const noexcept { return fd_ != -1; }
         int native_handle() const noexcept { return fd_; }

@@ -2,7 +2,9 @@
 // Created by Ognean Jason Dennis on 27/11/2026.
 //
 #include <redis/network/socket.hpp>
-
+#include <unistd.h>
+#include <system_error>
+#include <fcntl.h>
 namespace redis::network{
     socket &socket::operator=(socket &&other) noexcept {
         if (this != &other) {
@@ -38,5 +40,10 @@ namespace redis::network{
         if(::setsockopt(fd_, level, name, &value, sizeof(value))){
             throw std::system_error(errno, std::system_category(), "setsocket");
         }
+    }
+
+    void socket::set_nonblocking() {
+        int flags = fcntl(fd_, F_GETFL, 0);
+        fcntl(fd_, F_SETFL, flags | O_NONBLOCK);
     }
 } // namespace
