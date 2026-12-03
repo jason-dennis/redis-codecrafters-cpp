@@ -19,7 +19,10 @@ add_executable(redis ${SOURCE_FILES}
         src/network/client_connection.cpp
         src/main.cpp
         include/redis/resp/resp_protocol.h
-        src/resp/resp_protocol.cpp)
+        src/resp/resp_protocol.cpp
+        include/redis/commands/command_dispatcher.h
+        include/redis/storage/kv_store.h
+        src/commands/command_dispatcher.cpp)
 
 target_include_directories(redis PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(redis PRIVATE asio asio::asio)

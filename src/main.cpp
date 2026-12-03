@@ -10,25 +10,9 @@
 #include <redis/network/tcp_server.hpp>
 #include <redis/network/client_connection.hpp>
 #include <redis/resp/resp_protocol.h>
+#include <redis/commands/command_dispatcher.h>
+#include <redis/storage/kv_store.h>
 namespace net = redis::network;
-void clientConnection(net::client_connection client){
-
-    while(true) {
-        std::array<char, 1024> buffer;
-        auto sz = client.receive(buffer);
-        if(sz == 0){
-            break;
-        }
-
-        std::string answer = "+PONG\r\n";
-        auto sent = client.send(answer);
-        if(sent != answer.size()){
-            break;
-        }
-    }
-
-}
-
 int main(int argc, char **argv) {
     std::cout << std::unitbuf;
     std::cerr << std::unitbuf;
@@ -42,6 +26,8 @@ int main(int argc, char **argv) {
         std::unordered_map<int, std::string> out_buf;
         std::unordered_map<int, std::string> in_buf;
         std::unordered_map<int, redis::network::client_connection> clients;
+        redis::storage::kv_store store;
+        redis::commands::command_dispatcher dispatcher(store);
 
         while (true) {
             int ready = poll(fds.data(), fds.size(), -1);
@@ -66,7 +52,6 @@ int main(int argc, char **argv) {
                         in_buf[client.native_handle()];
                         int fd = client.native_handle();
                         clients.emplace(fd, std::move(client));
-                        std::cerr<<fd<<"fd"<<'\n';
                     }
                     continue;
                 }
@@ -80,7 +65,6 @@ int main(int argc, char **argv) {
                     char buf[4096];
                     while (true) {
                         auto n = read(fd, buf, sizeof(buf));
-                        std::cerr<<n<<"read"<<'\n';
                         if (n > 0) {
                             in_buf[fd].append(buf,n);
                         }
@@ -96,7 +80,7 @@ int main(int argc, char **argv) {
                     if (!close_it) {
                         while (true) {
                             auto result = redis::resp::resp_protocol::decode(in_buf[fd]);
-                            std::cerr<<static_cast<int>(result.status)<<"decode" <<'\n';
+
                             if (result.status == redis::resp::parse_status::incomplete) {
                                 break;
                             }
@@ -106,16 +90,8 @@ int main(int argc, char **argv) {
                                 close_it = true;
                                 break;
                             }
-                            auto command = result.args[0];
-                            std::ranges::transform(command, command.begin(), ::toupper);
-                            if (command == "PING") {
-                                auto response = redis::resp::resp_protocol::encode_simple_string("PONG");
-                                out_buf[fd].append(response);
-                            }
-                            else if (command == "ECHO") {
-                                auto response = redis::resp::resp_protocol::encode_bulk_string(result.args[1]);
-                                out_buf[fd].append(response);
-                            }
+                            auto response = dispatcher.handle_command(result.args);
+                            out_buf[fd].append(response);
                             in_buf[fd].erase(0,static_cast<int>(result.consumed));
                         }
                     }
@@ -123,7 +99,6 @@ int main(int argc, char **argv) {
                 if (!close_it && (p.revents & POLLOUT)) {
                     std::string& ob = out_buf[fd];
                     auto n = write(fd, ob.data(), ob.size());
-                    std::cerr<<n<<"write" <<'\n';
                     if (n > 0) {
                         ob.erase(0,n);
                     }
@@ -137,7 +112,6 @@ int main(int argc, char **argv) {
                     clients.erase(fd);
                     fds[i] = fds.back();
                     fds.pop_back();
-                    std::cerr<<fd<<"closeit-fd"<<'\n';
                     continue;
                 }
 
