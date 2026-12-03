@@ -66,6 +66,7 @@ int main(int argc, char **argv) {
                         in_buf[client.native_handle()];
                         int fd = client.native_handle();
                         clients.emplace(fd, std::move(client));
+                        std::cerr<<fd<<'fd\n';
                     }
                     continue;
                 }
@@ -79,6 +80,7 @@ int main(int argc, char **argv) {
                     char buf[4096];
                     while (true) {
                         auto n = read(fd, buf, sizeof(buf));
+                        std::cerr<<n<<'read\n';
                         if (n > 0) {
                             in_buf[fd].append(buf,n);
                         }
@@ -94,6 +96,7 @@ int main(int argc, char **argv) {
                     if (!close_it) {
                         while (true) {
                             auto result = redis::resp::resp_protocol::decode(in_buf[fd]);
+                            std::cerr<<static_cast<int>(result.status)<<'decode\n';
                             if (result.status == redis::resp::parse_status::incomplete) {
                                 break;
                             }
@@ -120,6 +123,7 @@ int main(int argc, char **argv) {
                 if (!close_it && (p.revents & POLLOUT)) {
                     std::string& ob = out_buf[fd];
                     auto n = write(fd, ob.data(), ob.size());
+                    std::cerr<<n<<'write\n';
                     if (n > 0) {
                         ob.erase(0,n);
                     }
@@ -133,6 +137,7 @@ int main(int argc, char **argv) {
                     clients.erase(fd);
                     fds[i] = fds.back();
                     fds.pop_back();
+                    std::cerr<<fd<<'closeitFD\n';
                     continue;
                 }
 
