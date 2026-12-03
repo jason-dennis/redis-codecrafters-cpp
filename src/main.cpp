@@ -109,7 +109,7 @@ int main(int argc, char **argv) {
                             auto command = result.args[0];
                             std::ranges::transform(command, command.begin(), ::toupper);
                             if (command == "PING") {
-                                auto response = redis::resp::resp_protocol::encode_bulk_string("PONG");
+                                auto response = redis::resp::resp_protocol::encode_simple_string("PONG");
                                 out_buf[fd].append(response);
                             }
                             else if (command == "ECHO") {
