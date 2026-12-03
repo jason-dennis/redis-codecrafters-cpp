@@ -4,6 +4,7 @@
 #include <thread>
 #include <poll.h>
 #include <unordered_map>
+#include <unistd.h>
 #include <redis/network/tcp_server.hpp>
 #include <redis/network/client_connection.hpp>
 #include <redis/resp/resp_protocol.h>
