@@ -128,7 +128,6 @@ int main(int argc, char **argv) {
                     }
                 }
                 if (close_it) {
-                    close(fd);
                     out_buf.erase(fd);
                     in_buf.erase(fd);
                     clients.erase(fd);
