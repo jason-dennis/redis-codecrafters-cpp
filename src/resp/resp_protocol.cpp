@@ -37,7 +37,7 @@ namespace redis::resp {
                 result.status = parse_status::incomplete;
                 return result;
             }
-            if (buf[i] != '$') {
+            if (buf[pos] != '$') {
                 result.status = parse_status::error;
                 return result;
             }
