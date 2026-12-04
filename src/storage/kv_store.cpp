@@ -17,6 +17,9 @@ namespace redis::storage {
             return std::nullopt;
         }
         auto it1 = active_until_.find(key);
+        if (it1 == active_until_.end()) {
+            return it->second;
+        }
         auto now = std::chrono::system_clock::now();
         if (now > it1->second) {
             return std::nullopt;
