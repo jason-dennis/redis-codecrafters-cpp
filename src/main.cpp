@@ -6,6 +6,7 @@
 #include <redis/commands/command_dispatcher.h>
 #include <redis/storage/kv_store.h>
 #include <redis/network/event_loop.h>
+#include <exception>
 namespace net = redis::network;
 int main(int argc, char **argv) {
     std::cout << std::unitbuf;
@@ -36,8 +37,8 @@ int main(int argc, char **argv) {
         net::event_loop ev(server,callback);
         ev.run();
     }
-    catch(const std::system_error& e){
-        std::cerr<<e.what();
+    catch(const std::exception& e){
+        std::cerr<<e.what()<<'\n';
     }
 
 
