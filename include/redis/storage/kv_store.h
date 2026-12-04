@@ -9,6 +9,7 @@
 #include <string_view>
 #include <optional>
 #include <functional>
+#include <chrono>
 namespace redis::storage {
     class kv_store {
     private:
@@ -19,19 +20,12 @@ namespace redis::storage {
             }
         };
         std::unordered_map<std::string,std::string, string_hash,std::equal_to<>> kv_map_;
+            std::unordered_map<std::string, std::chrono::time_point<std::chrono::system_clock>,string_hash,std::equal_to<>> active_until_;
     public:
 
-        void set(std::string key, std::string value) {
-            kv_map_.insert_or_assign(std::move(key), std::move(value));
-        }
-
-        std::optional<std::string> get(std::string_view key) {
-            auto it = kv_map_.find(key);
-            if (it == kv_map_.end()) {
-                return std::nullopt;
-            }
-            return it->second;
-        }
+        void set(std::string key, std::string value);
+        void set(std::string key, std::string value, std::chrono::milliseconds duration);
+        std::optional<std::string> get(std::string_view key);
 
     };
 }

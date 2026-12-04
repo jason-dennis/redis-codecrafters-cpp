@@ -24,6 +24,11 @@ namespace redis::commands {
 
         std::string handle_command(std::span<const std::string> args);
 
+        void transform_arg(std::string& arg);
+        std::optional<std::chrono::milliseconds> toMilliseconds(const std::string& s);
+        std::optional<std::chrono::seconds> toSeconds(const std::string& s);
+
+
     };
 }
 #endif //REDIS_STARTER_CPP_COMMAND_DISPATCHER_H

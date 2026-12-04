@@ -26,7 +26,8 @@ add_executable(redis ${SOURCE_FILES}
         include/redis/network/poller.h
         src/network/poller.cpp
         include/redis/network/event_loop.h
-        src/network/event_loop.cpp)
+        src/network/event_loop.cpp
+        src/storage/kv_store.cpp)
 
 target_include_directories(redis PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_link_libraries(redis PRIVATE asio asio::asio)
