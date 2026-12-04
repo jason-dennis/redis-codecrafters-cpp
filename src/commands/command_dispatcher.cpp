@@ -5,6 +5,7 @@
 #include "redis/resp/resp_protocol.h"
 #include <algorithm>
 #include <cctype>
+#include <optional>
 #include <limits.h>
 
 namespace redis::commands {
@@ -42,29 +43,26 @@ namespace redis::commands {
         if (args.size() < 3) {
             return protocol::encode_error("ERR wrong number of arguments for 'set' command");
         }
-        if (args.size() == 5) {
-            auto command = args[3];
-            transform_arg(command);
-            if (command == "EX") {
-                auto duration = toSeconds(args[4]);
-                if (!duration.has_value() || duration.value().count() <= 0
-                    || duration.value().count() > std::chrono::milliseconds::max().count() / 1000) {
-                    return protocol::encode_error("ERR invalid expire time");
-                }
-                std::chrono::milliseconds ms = duration.value();
-                store_.set(args[1], args[2], ms);
-            }
-            else if (command == "PX") {
-                auto duration = toMilliseconds(args[4]);
-                if (!duration.has_value() || duration.value().count() <= 0) {
-                    return protocol::encode_error("ERR invalid expire time");
-                    }
-                store_.set(args[1], args[2], duration.value());
-            }
-        }
-        else {
+        if (args.size() == 3) {
             store_.set(args[1], args[2]);
+            return protocol::encode_simple_string("OK");
         }
+        if (args.size() != 5) {
+            return protocol::encode_error("ERR syntax error");
+        }
+
+        auto option = args[3];
+        transform_arg(option);
+        if (option != "EX" && option != "PX") {
+            return protocol::encode_error("ERR syntax error");
+        }
+
+        auto ttl = parse_expiry(option, args[4]);
+        if (!ttl) {
+            return protocol::encode_error("ERR invalid expire time");
+        }
+
+        store_.set(args[1], args[2], *ttl);
         return protocol::encode_simple_string("OK");
     }
 
@@ -104,5 +102,23 @@ namespace redis::commands {
             return std::nullopt;
 
         return std::chrono::milliseconds{value};
+    }
+
+    std::optional<std::chrono::milliseconds> command_dispatcher::parse_expiry(const std::string& option, const std::string& value) {
+        if (option == "EX") {
+            auto secs = toSeconds(value);
+            if (!secs || secs->count() <= 0
+                || secs->count() > std::chrono::milliseconds::max().count() / 1000) {
+                return std::nullopt;
+                }
+            return std::chrono::milliseconds(*secs);
+        }
+
+        // option == "PX"
+        auto ms = toMilliseconds(value);
+        if (!ms || ms->count() <= 0) {
+            return std::nullopt;
+        }
+        return *ms;
     }
 }
