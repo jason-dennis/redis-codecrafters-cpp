@@ -21,7 +21,7 @@ namespace redis::storage {
             start = it->second.size() + start;
         }
         if (stop < 0) {
-            stop = it->second.size() + stop - 1;
+            stop = it->second.size() + stop + 1;
         }
         start = std::max(static_cast<size_t>(0), start);
         stop = std::max(static_cast<size_t>(0), stop);
