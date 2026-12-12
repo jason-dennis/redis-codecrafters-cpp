@@ -42,4 +42,14 @@ namespace redis::storage {
         }
         return it->second.size();
     }
+
+    std::optional<std::string> list_store::pop_front(std::string key) {
+        auto it = list_map_.find(std::move(key));
+        if (it == list_map_.end() || it->second.empty()) {
+            return std::nullopt;
+        }
+        auto first = it->second.front();
+        it->second.pop_front();
+        return first;
+    }
 }

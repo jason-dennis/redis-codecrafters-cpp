@@ -20,6 +20,18 @@ namespace redis::commands {
         handlers_["LPUSH"] = [this](std::span<const std::string> args){return handle_lpush(args); };
         handlers_["LRANGE"] = [this](std::span<const std::string> args){return handle_lrange(args); };
         handlers_["LLEN"] = [this](std::span<const std::string> args){return handle_llen(args); };
+        handlers_["LPOP"] = [this](std::span<const std::string> args){return handle_lpop(args); };
+    }
+
+    std::string command_dispatcher::handle_lpop(std::span<const std::string> args) {
+        if (args.size() != 2) {
+            return protocol::encode_error("ERR wrong number of arguments for 'lpop' command");
+        }
+        auto pop = list_store_.pop_front(args[1]);
+        if (!pop.has_value()) {
+            return protocol::encode_null();
+        }
+        return protocol::encode_bulk_string(pop.value());
     }
 
     std::string command_dispatcher::handle_llen(std::span<const std::string> args) {
