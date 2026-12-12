@@ -19,7 +19,7 @@ namespace redis::storage {
         std::size_t push_front(std::string key, std::string value);
         std::vector<std::string> get_range(std::string key, int start, int stop);
         std::size_t get_len(std::string key);
-        std::optional<std::string> pop_front(std::string key);
+        std::optional<std::vector<std::string>> pop_front(std::string key, int count = 1);
     };
 
 }

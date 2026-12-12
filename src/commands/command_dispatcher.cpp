@@ -24,14 +24,14 @@ namespace redis::commands {
     }
 
     std::string command_dispatcher::handle_lpop(std::span<const std::string> args) {
-        if (args.size() != 2) {
+        if (args.size() < 2) {
             return protocol::encode_error("ERR wrong number of arguments for 'lpop' command");
         }
-        auto pop = list_store_.pop_front(args[1]);
+        auto pop = args.size() == 2 ? list_store_.pop_front(args[1]) : list_store_.pop_front(args[1], args[2]);
         if (!pop.has_value()) {
             return protocol::encode_null();
         }
-        return protocol::encode_bulk_string(pop.value());
+        return protocol::encode_array(pop.value());
     }
 
     std::string command_dispatcher::handle_llen(std::span<const std::string> args) {
