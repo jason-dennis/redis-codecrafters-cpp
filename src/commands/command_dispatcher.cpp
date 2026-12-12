@@ -28,7 +28,14 @@ namespace redis::commands {
             return protocol::encode_error("ERR wrong number of arguments for 'lpop' command");
         }
 
-        auto pop = args.size() == 2 ? list_store_.pop_front(args[1]) : list_store_.pop_front(args[1], to_value(args[2]).value());
+        if (args.size() == 2) {
+            auto pop = list_store_.pop_front(args[1]);
+            if (!pop.has_value()) {
+                return protocol::encode_null();
+            }
+            return protocol::encode_bulk_string(pop.value());
+        }
+        auto pop = list_store_.pop_front(args[1], to_value(args[2]).value());
         if (!pop.has_value()) {
             return protocol::encode_null();
         }
