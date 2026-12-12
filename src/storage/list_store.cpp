@@ -11,7 +11,7 @@ namespace redis::storage {
         return it.first->second.size();
     }
 
-    std::vector<std::string> list_store::get_range(std::string key, size_t start, size_t stop) {
+    std::vector<std::string> list_store::get_range(std::string key, int start, int stop) {
         std::vector<std::string> ans;
         auto it = list_map_.find(std::move(key));
 

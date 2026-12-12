@@ -16,7 +16,7 @@ namespace redis::storage {
 
     public:
         std::size_t push(std::string key, std::string value);
-        std::vector<std::string> get_range(std::string key, size_t start, size_t stop);
+        std::vector<std::string> get_range(std::string key, int start, int stop);
     };
 
 }
