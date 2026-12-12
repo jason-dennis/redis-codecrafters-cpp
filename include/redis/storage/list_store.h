@@ -1,0 +1,22 @@
+//
+// Created by dede on 12/12/26.
+//
+
+#ifndef REDIS_STARTER_CPP_LIST_STORE_H
+#define REDIS_STARTER_CPP_LIST_STORE_H
+#include <unordered_map>
+#include <vector>
+#include <string>
+#include <string_view>
+#include <redis/storage/string_hash.h>
+namespace redis::storage {
+    class list_store {
+    private:
+        std::unordered_map<std::string, std::vector<std::string>,string_hash,std::equal_to<>>list_map_;
+
+    public:
+        std::size_t push(std::string key, std::string value);
+    };
+
+}
+#endif //REDIS_STARTER_CPP_LIST_STORE_H

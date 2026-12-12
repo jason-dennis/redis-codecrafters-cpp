@@ -10,11 +10,21 @@
 
 namespace redis::commands {
     using protocol = resp::resp_protocol;
-    command_dispatcher::command_dispatcher(storage::kv_store& store):store_(store) {
+    command_dispatcher::command_dispatcher(storage::kv_store& store,storage::list_store& lstore)
+    :kv_store_(store), list_store_(lstore) {
         handlers_["PING"] = [this](std::span<const std::string> args) { return handle_ping(args); };
         handlers_["ECHO"] = [this](std::span<const std::string> args) { return handle_echo(args); };
         handlers_["GET"]  = [this](std::span<const std::string> args) { return handle_get(args); };
         handlers_["SET"]  = [this](std::span<const std::string> args) { return handle_set(args); };
+        handlers_["RPUSH"] = [this](std::span<const std::string> args){return handle_rpush(args); };
+    }
+
+    std::string command_dispatcher::handle_rpush(std::span<const std::string> args) {
+        if (args.size() < 3) {
+            return protocol::encode_error("ERR wrong number of arguments for 'rpush' command");
+        }
+        auto sz = list_store_.push(args[1], args[2]);
+        return protocol::encode_integer(sz);
     }
 
     std::string command_dispatcher::handle_ping(std::span<const std::string>) {
@@ -32,7 +42,7 @@ namespace redis::commands {
         if (args.size() != 2) {
             return protocol::encode_error("ERR wrong number of arguments for 'get' command");
         }
-        auto value = store_.get(args[1]);
+        auto value = kv_store_.get(args[1]);
         if (!value) {
             return protocol::encode_null();
         }
@@ -44,7 +54,7 @@ namespace redis::commands {
             return protocol::encode_error("ERR wrong number of arguments for 'set' command");
         }
         if (args.size() == 3) {
-            store_.set(args[1], args[2]);
+            kv_store_.set(args[1], args[2]);
             return protocol::encode_simple_string("OK");
         }
         if (args.size() != 5) {
@@ -62,7 +72,7 @@ namespace redis::commands {
             return protocol::encode_error("ERR invalid expire time");
         }
 
-        store_.set(args[1], args[2], *ttl);
+        kv_store_.set(args[1], args[2], *ttl);
         return protocol::encode_simple_string("OK");
     }
 

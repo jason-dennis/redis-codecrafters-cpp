@@ -10,17 +10,12 @@
 #include <optional>
 #include <functional>
 #include <chrono>
+#include <redis/storage/string_hash.h>
 namespace redis::storage {
     class kv_store {
     private:
-        struct string_hash {
-            using is_transparent = void;
-            std::size_t operator()(std::string_view s) const noexcept {
-                return std::hash<std::string_view>{}(s);
-            }
-        };
         std::unordered_map<std::string,std::string, string_hash,std::equal_to<>> kv_map_;
-            std::unordered_map<std::string, std::chrono::time_point<std::chrono::system_clock>,string_hash,std::equal_to<>> active_until_;
+        std::unordered_map<std::string, std::chrono::time_point<std::chrono::system_clock>,string_hash,std::equal_to<>> active_until_;
     public:
 
         void set(std::string key, std::string value);
