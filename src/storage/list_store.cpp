@@ -1,6 +1,7 @@
 //
 // Created by dede on 12/12/26.
 //
+#include <iostream>
 #include <redis/storage/list_store.h>
 
 namespace redis::storage {
@@ -17,6 +18,7 @@ namespace redis::storage {
         if (it == list_map_.end() || start > stop || start >= it->second.size()) {
             return ans;
         }
+        std::cerr<<start<<" "<<stop<<"\n";
         if (start < 0) {
             start = it->second.size() + start;
         }
