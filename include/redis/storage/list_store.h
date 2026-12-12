@@ -14,11 +14,11 @@ namespace redis::storage {
     class list_store {
     private:
         std::unordered_map<std::string, std::deque<std::string>,string_hash,std::equal_to<>>list_map_;
-
     public:
         std::size_t push_back(std::string key, std::string value);
         std::size_t push_front(std::string key, std::string value);
         std::vector<std::string> get_range(std::string key, int start, int stop);
+        std::size_t get_len(std::string key);
     };
 
 }

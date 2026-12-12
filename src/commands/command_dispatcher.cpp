@@ -19,6 +19,15 @@ namespace redis::commands {
         handlers_["RPUSH"] = [this](std::span<const std::string> args){return handle_rpush(args); };
         handlers_["LPUSH"] = [this](std::span<const std::string> args){return handle_lpush(args); };
         handlers_["LRANGE"] = [this](std::span<const std::string> args){return handle_lrange(args); };
+        handlers_["LLEN"] = [this](std::span<const std::string> args){return handle_llen(args); };
+    }
+
+    std::string command_dispatcher::handle_llen(std::span<const std::string> args) {
+        if (args.size() != 2) {
+            return protocol::encode_error("ERR wrong number of arguments for 'llen' command");
+        }
+        auto sz = list_store_.get_len(args[1]);
+        return protocol::encode_integer(static_cast<int>(sz));
     }
 
     std::string command_dispatcher::handle_lrange(std::span<const std::string> args) {

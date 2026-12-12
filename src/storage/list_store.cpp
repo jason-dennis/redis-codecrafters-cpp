@@ -34,4 +34,12 @@ namespace redis::storage {
         ans = std::vector<std::string>(it->second.begin() + start, it->second.begin() + stop);
         return ans;
     }
+
+    std::size_t list_store::get_len(std::string key) {
+        auto it = list_map_.find(std::move(key));
+        if (it == list_map_.end()) {
+            return static_cast<size_t>(0);
+        }
+        return it->second.size();
+    }
 }
