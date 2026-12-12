@@ -17,6 +17,24 @@ namespace redis::commands {
         handlers_["GET"]  = [this](std::span<const std::string> args) { return handle_get(args); };
         handlers_["SET"]  = [this](std::span<const std::string> args) { return handle_set(args); };
         handlers_["RPUSH"] = [this](std::span<const std::string> args){return handle_rpush(args); };
+        handlers_["LRANGE"] = [this](std::span<const std::string> args){return handle_lrange(args); };
+    }
+
+    std::string command_dispatcher::handle_lrange(std::span<const std::string> args) {
+        if (args.size() < 4) {
+            return protocol::encode_error("ERR wrong number of arguments for 'lrange' command");
+        }
+        auto start = to_value(args[2]);
+        if (!start.has_value()) {
+            return protocol::encode_error("ERR invalid 'start' value");
+        }
+        auto stop = to_value(args[3]);
+        if (!stop.has_value()) {
+            return protocol::encode_error("ERR invalid 'stop' value");
+        }
+
+        auto response = list_store_.get_range(args[1], start.value(), stop.value());
+        return protocol::encode_array(response);
     }
 
     std::string command_dispatcher::handle_rpush(std::span<const std::string> args) {
@@ -28,7 +46,7 @@ namespace redis::commands {
         for (size_t i{2}; i < args.size(); ++i) {
             sz = list_store_.push(args[1],args[i]);
         }
-        return protocol::encode_integer(sz);
+        return protocol::encode_integer(static_cast<int>(sz));
     }
 
     std::string command_dispatcher::handle_ping(std::span<const std::string>) {
@@ -99,28 +117,40 @@ namespace redis::commands {
         });
     }
 
-    std::optional<std::chrono::seconds> command_dispatcher::toSeconds(const std::string& s) {
-        long long value{};
+    std::optional<int> command_dispatcher::to_value(const std::string &s) {
+        int value{};
         auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
-
         if (s.empty() || ec != std::errc{} || ptr != s.data() + s.size())
             return std::nullopt;
-
-        return std::chrono::seconds{value};
+        return value;
     }
-    std::optional<std::chrono::milliseconds> command_dispatcher::toMilliseconds(const std::string& s) {
+
+    std::optional<long long> command_dispatcher::to_value_ll(const std::string &s) {
         long long value{};
         auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
-
         if (s.empty() || ec != std::errc{} || ptr != s.data() + s.size())
             return std::nullopt;
+        return value;
+    }
 
-        return std::chrono::milliseconds{value};
+    std::optional<std::chrono::seconds> command_dispatcher::to_seconds(const std::string& s) {
+        auto value_response = to_value_ll(s);
+        if (!value_response.has_value()) {
+            return std::nullopt;
+        }
+        return std::chrono::seconds{value_response.value()};
+    }
+    std::optional<std::chrono::milliseconds> command_dispatcher::to_milliseconds(const std::string& s) {
+        auto value_response = to_value_ll(s);
+        if (!value_response.has_value()) {
+            return std::nullopt;
+        }
+        return std::chrono::milliseconds{value_response.value()};
     }
 
     std::optional<std::chrono::milliseconds> command_dispatcher::parse_expiry(const std::string& option, const std::string& value) {
         if (option == "EX") {
-            auto secs = toSeconds(value);
+            auto secs = to_seconds(value);
             if (!secs || secs->count() <= 0
                 || secs->count() > std::chrono::milliseconds::max().count() / 1000) {
                 return std::nullopt;
@@ -129,7 +159,7 @@ namespace redis::commands {
         }
 
         // option == "PX"
-        auto ms = toMilliseconds(value);
+        auto ms = to_milliseconds(value);
         if (!ms || ms->count() <= 0) {
             return std::nullopt;
         }

@@ -9,4 +9,16 @@ namespace redis::storage {
         it.first->second.push_back(std::move(value));
         return it.first->second.size();
     }
+
+    std::vector<std::string> list_store::get_range(std::string key, size_t start, size_t stop) {
+        std::vector<std::string> ans;
+        auto it = list_map_.find(std::move(key));
+
+        if (it == list_map_.end() || start > stop || start >= it->second.size()) {
+            return ans;
+        }
+        stop = std::min(stop, it->second.size()-1);
+        ans = std::vector<std::string>(it->second.begin() + start, it->second.begin() + stop);
+        return ans;
+    }
 }
