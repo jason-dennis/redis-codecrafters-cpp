@@ -14,16 +14,16 @@ namespace redis::storage {
     std::vector<std::string> list_store::get_range(std::string key, int start, int stop) {
         std::vector<std::string> ans;
         auto it = list_map_.find(std::move(key));
-
-        if (it == list_map_.end() || start > stop || start >= it->second.size()) {
-            return ans;
-        }
         if (start < 0) {
             start = it->second.size() + start;
         }
         if (stop < 0) {
             stop = it->second.size() + stop;
         }
+        if (it == list_map_.end() || start > stop || start >= it->second.size()) {
+            return ans;
+        }
+        
         start = std::max(0,start);
         stop = std::max(0, stop);
         stop = std::min(stop, static_cast<int>(it->second.size())-1) + 1;
