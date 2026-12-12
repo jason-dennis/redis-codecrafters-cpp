@@ -23,7 +23,11 @@ namespace redis::commands {
         if (args.size() < 3) {
             return protocol::encode_error("ERR wrong number of arguments for 'rpush' command");
         }
-        auto sz = list_store_.push(args[1], args[2]);
+        size_t sz{};
+        //auto sz = list_store_.push(args[1], args[2]);
+        for (size_t i{2}; i < args.size(); ++i) {
+            sz = list_store_.push(args[1],args[i]);
+        }
         return protocol::encode_integer(sz);
     }
 
