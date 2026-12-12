@@ -22,7 +22,7 @@ namespace redis::storage {
             start = it->second.size() + start;
         }
         if (stop < 0) {
-            stop = it->second.size() + stop - 1;
+            stop = it->second.size() + stop;
         }
         start = std::max(0,start);
         stop = std::max(0, stop);
