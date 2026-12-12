@@ -5,6 +5,7 @@
 #include <redis/resp/resp_protocol.h>
 #include <redis/commands/command_dispatcher.h>
 #include <redis/storage/kv_store.h>
+#include <redis/storage/list_store.h>
 #include <redis/network/event_loop.h>
 #include <exception>
 namespace net = redis::network;
@@ -15,8 +16,9 @@ int main(int argc, char **argv) {
     try{
         net::tcp_server server(6379);
         server.set_nonblocking();
-        redis::storage::kv_store store;
-        redis::commands::command_dispatcher dispatcher(store);
+        redis::storage::kv_store kstore;
+        redis::storage::list_store lstore;
+        redis::commands::command_dispatcher dispatcher(kstore, lstore);
         auto callback = [&](std::string& in_buf, std::string& out_buf) {
             while (true) {
                 auto result = redis::resp::resp_protocol::decode(in_buf);
