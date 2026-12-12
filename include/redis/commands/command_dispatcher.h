@@ -31,6 +31,7 @@ namespace redis::commands {
         std::string handle_set(std::span<const std::string> args);
         std::string handle_command(std::span<const std::string> args);
         std::string handle_rpush(std::span<const std::string> args);
+        std::string handle_lpush(std::span<const std::string> args);
         std::string handle_lrange(std::span<const std::string> args);
     };
 }

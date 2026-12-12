@@ -5,12 +5,17 @@
 #include <redis/storage/list_store.h>
 
 namespace redis::storage {
-    std::size_t list_store::push(std::string key, std::string value) {
+    std::size_t list_store::push_back(std::string key, std::string value) {
         auto it = list_map_.try_emplace(std::move(key));
         it.first->second.push_back(std::move(value));
         return it.first->second.size();
     }
 
+    std::size_t list_store::push_front(std::string key, std::string value) {
+        auto it = list_map_.try_emplace(std::move(key));
+        it.first->second.push_front(std::move(value));
+        return it.first->second.size();
+    }
     std::vector<std::string> list_store::get_range(std::string key, int start, int stop) {
         std::vector<std::string> ans;
         auto it = list_map_.find(std::move(key));

@@ -4,6 +4,7 @@
 
 #ifndef REDIS_STARTER_CPP_LIST_STORE_H
 #define REDIS_STARTER_CPP_LIST_STORE_H
+#include <deque>
 #include <unordered_map>
 #include <vector>
 #include <string>
@@ -12,10 +13,11 @@
 namespace redis::storage {
     class list_store {
     private:
-        std::unordered_map<std::string, std::vector<std::string>,string_hash,std::equal_to<>>list_map_;
+        std::unordered_map<std::string, std::deque<std::string>,string_hash,std::equal_to<>>list_map_;
 
     public:
-        std::size_t push(std::string key, std::string value);
+        std::size_t push_back(std::string key, std::string value);
+        std::size_t push_front(std::string key, std::string value);
         std::vector<std::string> get_range(std::string key, int start, int stop);
     };
 

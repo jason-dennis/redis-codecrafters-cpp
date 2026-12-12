@@ -17,6 +17,7 @@ namespace redis::commands {
         handlers_["GET"]  = [this](std::span<const std::string> args) { return handle_get(args); };
         handlers_["SET"]  = [this](std::span<const std::string> args) { return handle_set(args); };
         handlers_["RPUSH"] = [this](std::span<const std::string> args){return handle_rpush(args); };
+        handlers_["LPUSH"] = [this](std::span<const std::string> args){return handle_lpush(args); };
         handlers_["LRANGE"] = [this](std::span<const std::string> args){return handle_lrange(args); };
     }
 
@@ -44,7 +45,19 @@ namespace redis::commands {
         size_t sz{};
         //auto sz = list_store_.push(args[1], args[2]);
         for (size_t i{2}; i < args.size(); ++i) {
-            sz = list_store_.push(args[1],args[i]);
+            sz = list_store_.push_back(args[1],args[i]);
+        }
+        return protocol::encode_integer(static_cast<int>(sz));
+    }
+
+    std::string command_dispatcher::handle_lpush(std::span<const std::string> args) {
+        if (args.size() < 3) {
+            return protocol::encode_error("ERR wrong number of arguments for 'lpush' command");
+        }
+        size_t sz{};
+        //auto sz = list_store_.push(args[1], args[2]);
+        for (size_t i{2}; i < args.size(); ++i) {
+            sz = list_store_.push_front(args[1],args[i]);
         }
         return protocol::encode_integer(static_cast<int>(sz));
     }
