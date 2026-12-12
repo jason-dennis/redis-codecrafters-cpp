@@ -18,16 +18,15 @@ namespace redis::storage {
         if (it == list_map_.end() || start > stop || start >= it->second.size()) {
             return ans;
         }
-        std::cerr<<start<<" "<<stop<<"\n";
         if (start < 0) {
             start = it->second.size() + start;
         }
         if (stop < 0) {
             stop = it->second.size() + stop - 1;
         }
-        start = std::max(static_cast<size_t>(0), start);
-        stop = std::max(static_cast<size_t>(0), stop);
-        stop = std::min(stop, it->second.size()-1) + 1;
+        start = std::max(0,start);
+        stop = std::max(0, stop);
+        stop = std::min(stop, static_cast<int>(it->second.size())-1) + 1;
         ans = std::vector<std::string>(it->second.begin() + start, it->second.begin() + stop);
         return ans;
     }
