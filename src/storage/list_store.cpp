@@ -20,12 +20,11 @@ namespace redis::storage {
         if (stop < 0) {
             stop = it->second.size() + stop;
         }
+        start = std::max(0,start);
+        stop = std::max(0, stop);
         if (it == list_map_.end() || start > stop || start >= it->second.size()) {
             return ans;
         }
-        
-        start = std::max(0,start);
-        stop = std::max(0, stop);
         stop = std::min(stop, static_cast<int>(it->second.size())-1) + 1;
         ans = std::vector<std::string>(it->second.begin() + start, it->second.begin() + stop);
         return ans;
