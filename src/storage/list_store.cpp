@@ -53,6 +53,7 @@ namespace redis::storage {
             auto first = it->second.front();
             it->second.pop_front();
             response.push_back(first);
+            count --;
         }
         return response;
     }
